@@ -1,0 +1,49 @@
+name: Reveille release sync
+description: >-
+  Re-audits a product repository after a release and writes the findings to the job summary.
+  Uses no secrets and writes nothing outside the job.
+inputs:
+  domain:
+    description: The product domain to audit, for example lookout.example.com
+    required: true
+  cli-version:
+    description: Exact version of the Reveille CLI to run
+    required: false
+    default: "1.0.0"
+runs:
+  using: composite
+  steps:
+    - name: Fetch the released commit
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        git init --quiet .
+        git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+        git fetch --quiet --depth 1 origin "${SHA}"
+        git checkout --quiet FETCH_HEAD
+    - name: Audit
+      shell: bash
+      env:
+        DOMAIN: ${{ inputs.domain }}
+        CLI_VERSION: ${{ inputs.cli-version }}
+      run: |
+        set -uo pipefail
+        npx --yes "@reveille/cli@${CLI_VERSION}" audit --repo . --domain "${DOMAIN}" --json > reveille-audit.json
+        code=$?
+        if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then
+          echo "Reveille audit failed with exit code ${code}" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+        fi
+        {
+          echo "## Reveille audit after release"
+          echo
+          echo '```json'
+          node -e 'const r=JSON.parse(require("fs").readFileSync("reveille-audit.json","utf8"));console.log(JSON.stringify(r.counts,null,2))'
+          echo '```'
+          echo
+          echo "Run \`npx @reveille/cli next\` in the repository to work any open item."
+        } >> "$GITHUB_STEP_SUMMARY"
