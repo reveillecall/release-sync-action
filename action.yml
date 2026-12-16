@@ -32,8 +32,9 @@ runs:
         CLI_VERSION: ${{ inputs.cli-version }}
       run: |
         set -uo pipefail
-        npx --yes "@reveille/cli@${CLI_VERSION}" audit --repo . --domain "${DOMAIN}" --json > reveille-audit.json
-        code=$?
+        # GitHub runs bash steps with -e; capture the exit code so 3 (items open) does not end the step.
+        code=0
+        npx --yes "@reveille/cli@${CLI_VERSION}" audit --repo . --domain "${DOMAIN}" --json > reveille-audit.json || code=$?
         if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then
           echo "Reveille audit failed with exit code ${code}" >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
