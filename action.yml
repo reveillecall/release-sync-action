@@ -9,7 +9,7 @@ inputs:
   cli-version:
     description: Exact version of the Reveille CLI to run
     required: false
-    default: "1.0.0"
+    default: "1.0.1"
 runs:
   using: composite
   steps:
