@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: reveillecall/release-sync-action@<commit sha> # v1.0.2
+      - uses: reveillecall/release-sync-action@<commit sha> # v1.1.0
         with:
           domain: example.com
 ```
@@ -34,7 +34,7 @@ commits it knows.
 | Input         | Required | Default | Meaning                                          |
 | ------------- | -------- | ------- | ------------------------------------------------ |
 | `domain`      | yes      |         | The product domain to audit, such as example.com |
-| `cli-version` | no       | `1.0.2` | Exact version of `@reveille/cli` to run          |
+| `cli-version` | no       | `1.1.0` | Exact version of `@reveille/cli` to run          |
 
 The job fails only when the audit itself fails. Open items (exit code 3) are reported in the
 summary, and `npx @reveille/cli next` in the repository works through them.
